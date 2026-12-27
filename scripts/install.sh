@@ -17,12 +17,8 @@ EOF
 chmod +x "$BIN_DIR/zl"
 
 mkdir -p "$HOME/.config/zed"
-if [ -f "$HOME/.config/zed/tasks.json" ]; then
-  cp "$HOME/.config/zed/tasks.json" "$HOME/.config/zed/tasks.json.bak.$(date +%s)"
-fi
-cp "$REPO_DIR/zed/tasks.json" "$HOME/.config/zed/tasks.json"
+"$BUN" "$REPO_DIR/scripts/merge-tasks.ts" "$REPO_DIR/zed/tasks.json" "$HOME/.config/zed/tasks.json"
 
 echo "Installed zl -> $BIN_DIR/zl"
-echo "Installed Zed tasks -> ~/.config/zed/tasks.json (existing file backed up)"
 echo "Next: in Zed run 'zed: install dev extension' and select: $REPO_DIR/extension"
 echo "Optional: add the keybindings from README.md to ~/.config/zed/keymap.json"

@@ -30,7 +30,7 @@ cd zed-leetcode-cn
 ./scripts/install.sh
 ```
 
-The script installs `~/.local/bin/zl` (wrapper around this repo's CLI) and copies `zed/tasks.json` to `~/.config/zed/tasks.json` (backing up an existing file).
+The script installs `~/.local/bin/zl` (wrapper around this repo's CLI) and merges the LeetCode tasks into `~/.config/zed/tasks.json` by label: existing tasks are preserved, missing LeetCode tasks are added, and a backup is written before any change. If the existing file is not a valid JSON array it is left untouched and our tasks go to `tasks.json.leetcode-cn` for manual merging.
 
 Then in Zed:
 
