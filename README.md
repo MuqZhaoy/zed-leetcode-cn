@@ -133,12 +133,35 @@ Prompts: `leet-open`, `leet-daily`, `leet-read`, `leet-list`.
 
 > Note: Zed is deprecating MCP-server extensions in favor of the MCP registry, and new MCP extension submissions to the Zed Extension Registry are not accepted at this time. This repo is meant to be used as a dev extension / local install.
 
+## Architecture (lightweight DMMF)
+
+`cli/src` is split by domain / adapters / workflows:
+
+- `domain/` — pure types and logic, no I/O:
+  - `model.ts`: `ProblemRef`, `ProblemStatement`, `Verdict` (discriminated union), `ProgressEntry` (accepted vs attempted), `AuthSession`, ...
+  - `verdict.ts`: boundary parser from CN judge JSON to `Verdict`
+  - `progress.ts`: pure `nextProgress` transition + `summarizeProgress`
+  - `submission-comment.ts`: pure header comment upsert
+  - `parse.ts`: difficulty/status input parsers
+- `adapters/` — all I/O at the edges:
+  - `leetcode-cn.ts`: GraphQL/REST client; raw JSON parsed once into domain types
+  - `session-store.ts`: cookie parsing (requires both session + csrf) and `session.json`
+  - `progress-store.ts`: `progress.json` read/write, legacy `status: AC|TRIED` migration, corrupt-file backup
+  - `zed.ts`: open files in Zed
+- `workflows/` — use cases combining domain + adapters:
+  - `problems.ts`: catalog, open/read, daily/random, submissions
+  - `judge.ts`: run/submit, progress update, submission comment
+  - `board.ts`: official + local board
+- `format.ts`: pure output formatting; `main.ts`: CLI; `mcp.ts`: MCP server
+
+Design notes: `ProgressEntry` cannot be `accepted` without `acceptedAt`; a failed submit never downgrades an accepted entry; progress parsing reports corrupt files instead of silently overwriting them; submission link insertion is pure. Domain terms: `cli/GLOSSARY.md`.
+
 ## Development
 
 ```bash
 cd cli
 bun install
-bun test          # 18 tests (mock judge server, progress corruption, comment links, etc.)
+bun test          # 25 tests (domain model, mock judge server, progress migration/corruption, comment links, ...)
 bunx tsc --noEmit
 
 cd ../extension

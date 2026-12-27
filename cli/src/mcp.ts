@@ -1,17 +1,16 @@
 // Minimal MCP stdio server exposing LeetCode tools/prompts to Zed.
-import { listProblems, dailyQuestion } from "./lc";
-import { renderBoard } from "./progress";
+import { parseDifficulty, parseProblemStatus } from "./domain/parse";
+import { formatDaily, formatList, formatSubmissions } from "./format";
+import { renderBoard } from "./workflows/board";
+import { doSubmit, doTest } from "./workflows/judge";
 import {
-  doSubmit,
-  doTest,
-  formatDaily,
-  formatList,
+  getDaily,
+  listSubmissionsWorkflow,
   openProblem,
   randomProblem,
   readProblem,
-  submissionsFor,
-  resolveSlug,
-} from "./ops";
+  searchCatalog,
+} from "./workflows/problems";
 
 const PROTOCOL_VERSION = "2024-11-05";
 
@@ -171,23 +170,22 @@ async function callTool(name: string, rawArgs: unknown): Promise<string> {
   const a = asRecord(rawArgs);
   switch (name) {
     case "leet_list": {
-      const { items, total } = await listProblems({
+      const { items, total } = await searchCatalog({
         query: optString(a, "query"),
-        difficulty: optString(a, "difficulty"),
+        difficulty: parseDifficulty(optString(a, "difficulty")),
         tag: optString(a, "tag"),
-        status: optString(a, "status"),
+        status: parseProblemStatus(optString(a, "status")),
         limit: optNumber(a, "limit") ?? 30,
         all: optBool(a, "all", false),
       });
       return formatList(items, total);
     }
     case "leet_daily":
-      return formatDaily(await dailyQuestion());
+      return formatDaily(await getDaily());
     case "leet_read": {
       const slug = optString(a, "slug");
       if (!slug) throw new Error("Missing argument: slug");
-      const r = await readProblem(slug);
-      return r.markdown;
+      return (await readProblem(slug)).markdown;
     }
     case "leet_open": {
       const slug = optString(a, "slug");
@@ -197,28 +195,27 @@ async function callTool(name: string, rawArgs: unknown): Promise<string> {
         dir: optString(a, "dir"),
         open: optBool(a, "open", true),
       });
-      return `题目: ${r.question.questionFrontendId}. ${r.question.translatedTitle || r.question.title}\n目录: ${r.problemDir}\n代码: ${r.solutionPath}\n题面: ${r.readmePath}\n用例: ${r.testsPath}`;
+      return `题目: ${r.problem.ref.frontendQuestionId}. ${r.problem.translatedTitle || r.problem.title}\n目录: ${r.problemDir}\n代码: ${r.solutionPath}\n题面: ${r.readmePath}\n用例: ${r.testsPath}`;
     }
     case "leet_random_unsolved": {
-      const it = await randomProblem(optString(a, "difficulty"));
-      return `${it.frontendQuestionId}. ${it.titleCn || it.title} [${it.difficulty}]  ${it.titleSlug}`;
+      const it = await randomProblem(parseDifficulty(optString(a, "difficulty")));
+      return `${it.frontendQuestionId}. ${it.titleCn || it.title} [${it.difficulty}]  ${it.slug}`;
     }
     case "leet_test": {
       const file = optString(a, "file");
       if (!file) throw new Error("Missing argument: file");
-      const out = await doTest(file, { case: optString(a, "case") });
-      return out.text;
+      return (await doTest(file, { case: optString(a, "case") })).text;
     }
     case "leet_submit": {
       const file = optString(a, "file");
       if (!file) throw new Error("Missing argument: file");
-      const out = await doSubmit(file);
-      return out.text;
+      return (await doSubmit(file)).text;
     }
     case "leet_submissions": {
       const target = optString(a, "target");
       if (!target) throw new Error("Missing argument: target");
-      return submissionsFor(target, optNumber(a, "limit") ?? 10);
+      const { slug, rows } = await listSubmissionsWorkflow(target, optNumber(a, "limit") ?? 10);
+      return formatSubmissions(slug, rows);
     }
     case "leet_board":
       return (await renderBoard()).text;
