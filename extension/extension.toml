@@ -1,0 +1,14 @@
+id = "leetcode-cn"
+name = "LeetCode CN"
+version = "0.1.0"
+schema_version = 1
+authors = ["MuqZhaoy"]
+description = "LeetCode CN in Zed: browse, open, test and submit via the zl CLI (MCP + tasks)."
+repository = "https://github.com/MuqZhaoy/zed-leetcode-cn"
+
+[[capabilities]]
+kind = "process:exec"
+command = "zl"
+args = ["**"]
+
+[context_servers.leetcode]

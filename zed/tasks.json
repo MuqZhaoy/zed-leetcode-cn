@@ -1,0 +1,45 @@
+[
+  {
+    "label": "LeetCode: Test (当前文件)",
+    "command": "zl",
+    "args": ["test", "$ZED_FILE"],
+    "save": "current",
+    "reveal": "always",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "LeetCode: Submit (当前文件)",
+    "command": "zl",
+    "args": ["submit", "$ZED_FILE"],
+    "save": "current",
+    "reveal": "always",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "LeetCode: Test (选中文本作为用例)",
+    "command": "zl",
+    "args": ["test", "$ZED_FILE", "--case", "$ZED_SELECTED_TEXT"],
+    "save": "current",
+    "reveal": "always",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "LeetCode: 每日一题",
+    "command": "zl",
+    "args": ["daily", "--open"],
+    "reveal": "always",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "LeetCode: 随机一题",
+    "command": "zl",
+    "args": ["random", "--open"],
+    "reveal": "always",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false
+  }
+]

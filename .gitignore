@@ -1,0 +1,4 @@
+node_modules/
+extension/target/
+*.corrupt-*.bak
+.DS_Store
