@@ -154,6 +154,8 @@ Prompts: `leet-open`, `leet-daily`, `leet-read`, `leet-list`.
   - `board.ts`: official + local board
 - `format.ts`: pure output formatting; `main.ts`: CLI; `mcp.ts`: MCP server
 
+Extension (`extension/src/lib.rs`) is a thin boundary adapter: a pure `resolve_launch` function picks the CLI path (`ZL_BIN` at build time → runtime/build `$HOME/.local/bin/zl` → `zl` on PATH) and launches `zl mcp`; the pure resolver has host unit tests.
+
 Design notes: `ProgressEntry` cannot be `accepted` without `acceptedAt`; a failed submit never downgrades an accepted entry; progress parsing reports corrupt files instead of silently overwriting them; submission link insertion is pure. Domain terms: `cli/GLOSSARY.md`.
 
 ## Development
@@ -165,6 +167,7 @@ bun test          # 25 tests (domain model, mock judge server, progress migratio
 bunx tsc --noEmit
 
 cd ../extension
+cargo test
 cargo check --target wasm32-wasip2
 ```
 
